@@ -14,3 +14,4 @@ jobs:
         env:
           VIGIA_NOMBRE: ${{ secrets.VIGIA_NOMBRE }}
           VIGIA_PING: ${{ secrets.VIGIA_PING }}
+# Horario registrado desde la cuenta propietaria (15-dic-2026).
