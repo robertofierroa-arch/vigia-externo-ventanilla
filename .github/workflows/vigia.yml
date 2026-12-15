@@ -10,6 +10,14 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      - name: diagnostico (temporal)
+        env:
+          N: ${{ secrets.VIGIA_NOMBRE }}
+        run: |
+          echo "largo del secreto: ${#N}"
+          getent hosts ventanilla.srv1933355.hstgr.cloud || echo "DNS: no resuelve"
+          curl -sS -m 15 -o /dev/null -w "curl directo: %{http_code}\n" https://ventanilla.srv1933355.hstgr.cloud/salud || true
+          curl -sS -m 15 -o /dev/null -w "curl 4: %{http_code}\n" -4 https://ventanilla.srv1933355.hstgr.cloud/salud || true
       - run: python3 vigia_ventanilla_externo.py
         env:
           VIGIA_NOMBRE: ${{ secrets.VIGIA_NOMBRE }}
