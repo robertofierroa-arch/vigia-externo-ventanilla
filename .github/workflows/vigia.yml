@@ -16,6 +16,9 @@ jobs:
         run: |
           echo "largo del secreto: ${#N}"
           getent hosts ventanilla.srv1933355.hstgr.cloud || echo "DNS: no resuelve"
+          echo "--- IPv4:"; getent ahostsv4 ventanilla.srv1933355.hstgr.cloud | head -2 || echo "sin A"
+          echo "--- IPv6:"; getent ahostsv6 ventanilla.srv1933355.hstgr.cloud | head -2 || echo "sin AAAA"
+          echo "--- puerto 443 (nc):"; (timeout 8 bash -c "echo > /dev/tcp/ventanilla.srv1933355.hstgr.cloud/443" && echo abre) 2>&1 | tail -1
           curl -sS -m 15 -o /dev/null -w "curl directo: %{http_code}\n" https://ventanilla.srv1933355.hstgr.cloud/salud || true
           curl -sS -m 15 -o /dev/null -w "curl 4: %{http_code}\n" -4 https://ventanilla.srv1933355.hstgr.cloud/salud || true
       - run: python3 vigia_ventanilla_externo.py
