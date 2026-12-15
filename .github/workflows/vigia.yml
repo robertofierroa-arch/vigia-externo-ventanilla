@@ -10,6 +10,19 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      # TEMPORAL (15-dic-2026): diagnóstico de red; pactado: quitarlo al cerrar la condición 4.
+      - name: diagnostico (temporal)
+        continue-on-error: true
+        run: |
+          echo "v4:"; getent ahostsv4 "$VIGIA_NOMBRE" | awk '{print $1}' | sort -u
+          echo "v6:"; getent ahostsv6 "$VIGIA_NOMBRE" | awk '{print $1}' | sort -u
+          for i in 1 2 3; do
+            curl -4 -sS -o /dev/null -w "curl4 intento $i: http=%{http_code} conecta=%{time_connect}s total=%{time_total}s\n" --max-time 12 "https://$VIGIA_NOMBRE/mcp" || echo "curl4 intento $i: FALLA $?"
+          done
+          curl -4 -sS -o /dev/null -w "base: http=%{http_code} conecta=%{time_connect}s\n" --max-time 12 "https://${VIGIA_NOMBRE#*.}/" || echo "base: FALLA $?"
+          curl -4 -sS -o /dev/null -w "otro sitio: http=%{http_code}\n" --max-time 12 https://example.com/ || echo "otro sitio: FALLA $?"
+        env:
+          VIGIA_NOMBRE: ${{ secrets.VIGIA_NOMBRE }}
       - run: python3 vigia_ventanilla_externo.py
         env:
           VIGIA_NOMBRE: ${{ secrets.VIGIA_NOMBRE }}
