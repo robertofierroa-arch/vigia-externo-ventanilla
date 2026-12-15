@@ -14,4 +14,23 @@ jobs:
         env:
           VIGIA_NOMBRE: ${{ secrets.VIGIA_NOMBRE }}
           VIGIA_PING: ${{ secrets.VIGIA_PING }}
+  # TEMPORAL (15-dic-2026): cadena propia mientras el horario de GitHub no dispara.
+  # Cada corrida manual espera 13 min y lanza la siguiente. Pactado: quitar este
+  # trabajo cuando haya corridas con evento "schedule" de forma estable.
+  cadena:
+    if: ${{ always() && github.event_name == 'workflow_dispatch' }}
+    needs: vigia
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: write
+    concurrency:
+      group: cadena-vigia
+      cancel-in-progress: false
+    steps:
+      - run: sleep 780
+      - run: gh workflow run vigia.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
 # Horario registrado desde la cuenta propietaria (15-dic-2026).
