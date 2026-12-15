@@ -1,0 +1,16 @@
+name: vigia-ventanilla
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  vigia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 vigia_ventanilla_externo.py
+        env:
+          VIGIA_NOMBRE: ${{ secrets.VIGIA_NOMBRE }}
+          VIGIA_PING: ${{ secrets.VIGIA_PING }}
